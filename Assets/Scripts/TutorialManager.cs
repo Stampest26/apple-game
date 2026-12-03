@@ -12,11 +12,14 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] Transform checkpoint;
     [SerializeField] Transform wormTrigger; 
     [SerializeField] Transform gapEnd;
+    [SerializeField] Transform walkGoal;
     [SerializeField] DialogueUI dialogue;
     [SerializeField] PlayerController player;
     [SerializeField] Transform ledgeTrigger;
     [SerializeField] Transform ledgeCamPoint;
     [SerializeField] Transform ledgeCheckpoint;
+    [SerializeField] Transform outpostTrigger;
+    [SerializeField] Transform farewellTrigger;
     [SerializeField] Worm ledgeWorm; 
     [SerializeField] Nectar nectar;
     [SerializeField] float nectarCloseDistance = 5f;
@@ -47,10 +50,9 @@ public class TutorialManager : MonoBehaviour
         yield return dialogue.Say(Speaker.Charlotte, "Gosh, Sherry, you can't just ask people if they remember how to walk!");
         yield return dialogue.Say(Speaker.Sherry, "Sorry, I just remembered that Appy has memory issues..");
         yield return dialogue.Say(Speaker.Sherry, "You know, since the worms took a bite out of his head.");
-        player.InputLocked = false; 
         yield return dialogue.Say(Speaker.Sherry, "Anyway, Appy, you can press A and D to walk! Or the arrow keys if you prefer.");
-        float startX = player.transform.position.x;
-        yield return new WaitUntil(() => Mathf.Abs(player.transform.position.x - startX) > 4f);
+        player.InputLocked = false; 
+        yield return new WaitUntil(() => player.transform.position.x >= walkGoal.position.x);
 
         //----------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -137,8 +139,27 @@ public class TutorialManager : MonoBehaviour
         yield return dialogue.Say(Speaker.Charlotte, "With it, we can heal everyone in the outpost and heal the forest!");
         yield return dialogue.Say(Speaker.Charlotte, "Go on, grab it! And no, you can't eat it.");
         dialogue.Hide();
-        player.InputLocked = false; 
+        player.InputLocked = false;
+        ledgeWorm.Frozen = false;
 
-        // Next, the rest of the level and the outpost
+        //----------------------------------------------------------------------------------------------------------------------------------------------
+        
+        // Sherry and Charlotte leave you alone
+        yield return new WaitUntil(() => player.transform.position.x > farewellTrigger.position.x);
+        player.InputLocked = true;
+        yield return dialogue.Say(Speaker.Sherry, "Well, I think we've taught you enough.");
+        yield return dialogue.Say(Speaker.Charlotte, "Continue to the outpost! It's nearby!");
+        yield return dialogue.Say(Speaker.Sherry, "You'll find us and our friends there!");
+        yield return dialogue.Say(Speaker.Both, "Good luck!!");
+        dialogue.Hide();
+        player.InputLocked = false; 
+        
+        // Reaching the outpost
+        yield return new WaitUntil(() => player.transform.position.x > outpostTrigger.position.x);
+        player.InputLocked = true;
+        yield return dialogue.Say(Speaker.Sherry, "That's the outpost! Meet us inside.");
+        dialogue.Hide();
+        player.InputLocked = false;
+
     }
 }

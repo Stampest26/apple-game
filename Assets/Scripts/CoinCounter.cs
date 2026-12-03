@@ -6,7 +6,6 @@ using UnityEngine;
 public class CoinCounter : MonoBehaviour
 {
     [SerializeField] TMP_Text text;
-    [SerializeField] string label = "Coins";
 
     public int Coins { get; private set; }
 
@@ -18,5 +17,5 @@ public class CoinCounter : MonoBehaviour
         Coins += amount;
         Refresh();
     }
-    void Refresh() => text.text = label + ": " + Coins;
+    void Refresh() => text.text = Coins.ToString();
 }

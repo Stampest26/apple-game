@@ -16,8 +16,8 @@ public class DialogueUI : MonoBehaviour
     [SerializeField] TMP_Text bothText;
     [SerializeField] float speakingScale = 1.2f;
     [SerializeField] float idleScale = 0.8f;
-    [SerializeField] float charsPerSecond = 40f;
-    [SerializeField] float holdTime = 1.5f;
+    [SerializeField] float charsPerSecond = 60f;
+    [SerializeField] float holdTime = 1f;
 
     void Awake() => panel.SetActive(false);
 

@@ -16,6 +16,9 @@ public class Worm : MonoBehaviour
     [SerializeField] float tinyScale = 0.2f;
     [SerializeField] float shrinkTime = 0.15f;
     [SerializeField] float flySpeed = 30f;
+    [SerializeField] Sprite wormyMuddy;
+    [SerializeField] Sprite wormyDead;
+    [SerializeField] bool startActive;
 
     public WormState State { get; private set; } = WormState.Idle;
     // The tutorial makes the worm able to move with this:
@@ -25,6 +28,7 @@ public class Worm : MonoBehaviour
     public bool Collected { get; private set; }
     public event System.Action PlayerKilled; 
 
+    Sprite startSprite;
     Rigidbody2D rb; 
     Vector3 startPosition;
     SpriteRenderer sprite;
@@ -36,6 +40,8 @@ public class Worm : MonoBehaviour
         startPosition = transform.position;
         sprite = GetComponent<SpriteRenderer>();
         startColor = sprite.color;
+        startSprite = sprite.sprite;
+        CanAct = startActive; 
     }
 
     void FixedUpdate()
@@ -62,6 +68,7 @@ public class Worm : MonoBehaviour
         float speed = walkSpeed * (State == WormState.InMud ? muddyMultiplier : 1f);
         float direction = Mathf.Sign(player.position.x - transform.position.x);
         rb.linearVelocity = new Vector2(direction * speed, rb.linearVelocity.y);
+        sprite.flipX = direction > 0f;
     }
 
     public void Alert()
@@ -73,7 +80,8 @@ public class Worm : MonoBehaviour
     {
         if (State == WormState.Sucked) return;
         State = WormState.InMud;
-        sprite.color = mudColor;
+        if (wormyMuddy != null) sprite.sprite = wormyMuddy;
+        else sprite.color = mudColor;
     }
 
     public void TrySuck(Transform suckPoint)
@@ -81,6 +89,7 @@ public class Worm : MonoBehaviour
         // If the worm is not in mud, do not try to suck it up
         if (State != WormState.InMud) return;
         State = WormState.Sucked; 
+        if (wormyDead != null) sprite.sprite = wormyDead;
         StartCoroutine(FlyIntoSucker(suckPoint));
     }
 
@@ -113,6 +122,7 @@ public class Worm : MonoBehaviour
         transform.position = startPosition;
         rb.linearVelocity = Vector2.zero;
         sprite.color = startColor;
+        sprite.sprite = startSprite;
         State = WormState.Idle;
         PlayerKilled?.Invoke();
 
